@@ -1,0 +1,8 @@
+google-api-python-client
+python-dotenv
+pandas
+numpy
+scikit-learn
+streamlit
+sentence-transformers
+tqdm
