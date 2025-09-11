@@ -10,7 +10,6 @@ from dotenv import load_dotenv
 # Load environment variables from a .env file if present
 load_dotenv()
 
-
 # Base paths
 PROJECT_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 SRC_DIR: Final[Path] = PROJECT_ROOT / "src"

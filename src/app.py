@@ -160,7 +160,6 @@ def main() -> None:
     except Exception as err:
         st.error(f"Öneriler hazırlanırken hata oluştu: {err}")
 
-
 if __name__ == "__main__":
     main()
 

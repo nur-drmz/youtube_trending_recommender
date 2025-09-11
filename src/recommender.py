@@ -5,7 +5,6 @@ from typing import List, Sequence, Tuple
 import numpy as np
 from scipy import sparse
 
-
 def _l2_normalize_sparse_rows(X: sparse.csr_matrix) -> sparse.csr_matrix:
     """Row-wise L2 normalize a CSR matrix, safely handling zero rows."""
     if not sparse.isspmatrix_csr(X):

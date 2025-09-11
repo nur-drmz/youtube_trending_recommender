@@ -25,8 +25,7 @@ def _iso8601_duration_to_seconds(duration: Optional[str]) -> Optional[int]:
     """
     if not duration or not duration.startswith("P"):
         return None
-    # Very small parser for formats like PT#H#M#S (YouTube duration shape)
-    # We ignore days/weeks/years as YouTube video durations won't include them normally.
+
     try:
         time_part = duration
         if "T" in duration:
