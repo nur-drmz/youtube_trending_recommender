@@ -41,6 +41,17 @@ def top_k_similar_from_matrix(idx: int, sim_matrix: sparse.spmatrix, k: int = 10
         mask = indices != idx
         indices = indices[mask]
         scores = scores[mask]
+        # Sparse matrices do not store zero-similarity candidates. Add them back
+        # so callers receive up to k distinct videos when the dataset is large
+        # enough, even if only a subset shares vocabulary with the selected row.
+        nonzero = {int(index) for index in indices}
+        zero_indices = [
+            candidate for candidate in range(sim_matrix.shape[0])
+            if candidate != idx and candidate not in nonzero
+        ]
+        if zero_indices:
+            indices = np.concatenate([indices, np.asarray(zero_indices, dtype=int)])
+            scores = np.concatenate([scores, np.zeros(len(zero_indices))])
         if indices.size == 0:
             return []
         # Partial top-k using argpartition for efficiency

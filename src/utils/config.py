@@ -14,6 +14,8 @@ load_dotenv()
 PROJECT_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 SRC_DIR: Final[Path] = PROJECT_ROOT / "src"
 DATA_DIR: Final[Path] = SRC_DIR / "data"
+TRENDING_CSV: Final[Path] = DATA_DIR / "trending.csv"
+TRENDING_JSON: Final[Path] = DATA_DIR / "trending.json"
 
 # Ensure data directory exists
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -39,6 +41,8 @@ __all__ = [
     "PROJECT_ROOT",
     "SRC_DIR",
     "DATA_DIR",
+    "TRENDING_CSV",
+    "TRENDING_JSON",
     "YOUTUBE_API_KEY",
     "REGION_CODE",
     "MAX_RESULTS",

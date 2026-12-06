@@ -2,6 +2,7 @@ cat > .gitignore <<'EOF'
 .venv/
 .env
 __pycache__/
+*.egg-info/
 .DS_Store
 
 # Data & assets cache

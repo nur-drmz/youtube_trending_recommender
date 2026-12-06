@@ -1,20 +1,12 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import List, Tuple
+from typing import Tuple
 
-import numpy as np
 import pandas as pd
 import streamlit as st
 
-from youtube_api import fetch_trending
-from preprocess import build_corpus, tfidf_vectorize
-from recommender import (
-    cosine_sim_sparse,
-    top_k_similar_from_matrix,
-    embed_with_sbert,
-    cosine_sim_dense,
-)
+from trend_agent import TrendAgent, TrendAgentConfig
 from utils.config import DATA_DIR, REGION_CODE, MAX_RESULTS
 
 
@@ -26,20 +18,6 @@ def _save_dataset(df: pd.DataFrame) -> Tuple[str, str]:
     df.to_csv(csv_path, index=False)
     df.to_json(json_path, orient="records", force_ascii=False)
     return str(csv_path), str(json_path)
-
-
-@st.cache_data(show_spinner=False)
-def _compute_tfidf(corpus: List[str]):
-    X, _ = tfidf_vectorize(corpus)
-    sim = cosine_sim_sparse(X)
-    return sim
-
-
-@st.cache_data(show_spinner=False)
-def _compute_sbert_sim(texts: List[str]):
-    emb = embed_with_sbert(texts)
-    sim = cosine_sim_dense(emb)
-    return sim
 
 
 def _metrics_block(df: pd.DataFrame) -> None:
@@ -67,12 +45,20 @@ def main() -> None:
         fetch_now = st.button("Fetch Trending Now")
         st.caption(f"Region: {REGION_CODE} · Max Results: {MAX_RESULTS}")
 
+    agent = TrendAgent(
+        TrendAgentConfig(
+            region_code=REGION_CODE,
+            max_results=MAX_RESULTS,
+            use_sbert=use_sbert,
+        )
+    )
+
     df: pd.DataFrame | None = None
 
     if fetch_now:
         with st.spinner("Fetching trending videos..."):
             try:
-                df = fetch_trending(REGION_CODE, MAX_RESULTS)
+                df = agent.fetch()
                 if df is None or df.empty:
                     st.warning("Herhangi bir veri alınamadı.")
                 else:
@@ -100,51 +86,20 @@ def main() -> None:
     # Metrics
     _metrics_block(df)
 
-    # Build corpus
-    corpus = build_corpus(df)
-
-    # Similarity computation selection
-    with st.spinner("Benzerlik matrisi hesaplanıyor..."):
-        try:
-            if use_sbert:
-                sim_matrix = _compute_sbert_sim(corpus)
-                is_sparse = False
-            else:
-                sim_matrix = _compute_tfidf(corpus)
-                is_sparse = True
-        except Exception as err:
-            st.error(f"Benzerlik hesaplanırken hata oluştu: {err}")
-            st.stop()
-
     # Selection UI
     titles = df["title"].fillna("").astype(str).tolist()
     default_index = 0
     selected_title = st.selectbox("Bir video seçin", options=titles, index=default_index)
     selected_idx = titles.index(selected_title)
 
-    # Top-K recommendations
     try:
-        if is_sparse:
-            recs = top_k_similar_from_matrix(selected_idx, sim_matrix, k=k)
-        else:
-            # sim_matrix is dense ndarray
-            row = sim_matrix[selected_idx].astype(float)
-            row[selected_idx] = -float("inf")
-            k_eff = min(k, len(row) - 1)
-            part = np.argpartition(-row, k_eff)[:k_eff]
-            order = part[np.argsort(row[part])[::-1]]
-            recs = [(int(i), float(row[i])) for i in order]
+        with st.spinner("Benzerlik matrisi hesaplanıyor..."):
+            out = agent.recommend(df, selected_index=selected_idx, k=k)
 
-        if not recs:
+        if out.empty:
             st.info("Öneri bulunamadı.")
             st.stop()
 
-        # Prepare results table
-        indices = [i for i, _ in recs]
-        scores = [s for _, s in recs]
-        out = df.iloc[indices].copy()
-        out.insert(0, "score", scores)
-        out["youtube_url"] = "https://www.youtube.com/watch?v=" + out.get("video_id", "").astype(str)
         display_cols = [
             "score",
             "title",

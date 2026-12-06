@@ -20,6 +20,12 @@ cp .env.example .env
 streamlit run src/app.py
 ```
 
+For embedding only the reusable component in another application:
+
+```bash
+pip install -e ".[youtube,dev]"
+```
+
 ## Features
 - Fetches real-time trending videos by region (YouTube Data API v3)
 - Cleans/merges text features (title + tags + description)
@@ -31,6 +37,12 @@ streamlit run src/app.py
 
 ## Project Structure
 ```
+
+## Embedding into another application
+
+The reusable, UI-independent component is `trend_agent.TrendAgent`. See
+[`docs/INTEGRATION_GUIDE_TR.md`](docs/INTEGRATION_GUIDE_TR.md) for the target
+architecture, prioritized TODO list, setup steps, and host-application example.
 src/
   app.py                 # Streamlit UI
   youtube_api.py         # API client & fetch utils

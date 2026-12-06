@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+src/data/*.csv
+src/data/*.json
+notebooks
+tests

@@ -149,7 +149,10 @@ def fetch_trending(region_code: str = REGION_CODE, max_results: int = MAX_RESULT
 
     except HttpError as err:
         # Provide a user-friendly message with minimal technical detail
-        status = getattr(err, "status_code", None) or getattr(err, "resp", {}).get("status") if hasattr(err, "resp") else None
+        response = getattr(err, "resp", None)
+        status = getattr(err, "status_code", None)
+        if status is None and response is not None:
+            status = getattr(response, "status", None)
         if status == 403:
             raise RuntimeError(
                 "YouTube API erişimi reddedildi (403). Kota aşılmış olabilir veya anahtarın yetkileri yetersiz."

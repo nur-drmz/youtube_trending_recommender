@@ -3,6 +3,8 @@ python-dotenv
 pandas
 numpy
 scikit-learn
+scipy
 streamlit
 sentence-transformers
 tqdm
+pytest
